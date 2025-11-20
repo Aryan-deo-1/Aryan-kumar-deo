@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LPU Lost & Found</title>
+
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; background: #f3e0d6; }
+        .container { display: flex; justify-content: space-around; flex-wrap: wrap; }
+        .box { width: 45%; min-width: 300px; background: #ffd5b7; padding: 20px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); margin-bottom: 20px; }
+        .item { border: 1px solid #000000; padding: 10px; margin-bottom: 10px; border-radius: 5px; }
+        .item h4 { margin: 0 0 5px 0; }
+        .item p { margin: 2px 0; }
+        .item a { font-size: 0.9em; }
+        h2, h3 { text-align: center; }
+        form { display: flex; flex-direction: column; }
+        input, textarea, select, button { margin-bottom: 10px; padding: 8px; font-size: 1em; }
+    </style>
+</head>
+
+<body>
+    <h2>LPU Lost & Found Portal</h2>
+
+    <div class="container">
+        <div class="box">
+            <h3>Report an Item</h3>
+
+            <form action="/add" method="POST" enctype="multipart/form-data">
+                
+                <label>Status:</label>
+                <select name="status" required>
+                    <option value="lost">I Lost Something</option>
+                    <option value="found">I Found Something</option>
+                </select>
+
+                <label>Item Name:</label>
+                <input type="text" name="item_name" required>
+
+                <label>Color:</label>
+                <input type="text" name="color" required>
+
+                <label>Location:</label>
+                <input type="text" name="location" required>
+
+                <label>Description:</label>
+                <textarea name="description"></textarea>
+
+                <label>Phone Number:</label>
+                <input type="text" name="phone_number" required>
+
+                <label>Upload Image (Only if Found):</label>
+                <input type="file" name="image" accept="image/*">
+
+                <button type="submit">Submit</button>
+            </form>
+        </div>
+    </div>
+
+    <hr>
+
+    <div class="container">
+
+        <!-- LOST ITEMS -->
+        <div class="box">
+            <h3>Lost Items</h3>
+            {% for item in lost %}
+                <div class="item">
+                    <h4>{{ item.item_name }}</h4>
+                    <p><strong>Color:</strong> {{ item.color }}</p>
+                    <p><strong>Location:</strong> {{ item.location }}</p>
+                    <p><strong>Description:</strong> {{ item.description }}</p>
+                    <p><strong>Phone:</strong> {{ item.phone_number }}</p>
+
+                    <a href="/matches/{{ item.id }}">Find Matches</a> |
+                    <a href="/resolve/{{ item.id }}">Mark Found</a>
+                </div>
+            {% else %}
+                <p>No lost items.</p>
+            {% endfor %}
+        </div>
+
+        <!-- FOUND ITEMS -->
+        <div class="box">
+            <h3>Found Items</h3>
+            {% for item in found %}
+                <div class="item">
+                    <h4>{{ item.item_name }}</h4>
+                    <p><strong>Color:</strong> {{ item.color }}</p>
+                    <p><strong>Location:</strong> {{ item.location }}</p>
+                    <p><strong>Description:</strong> {{ item.description }}</p>
+                    <p><strong>Phone:</strong> {{ item.phone_number }}</p>
+
+                    {% if item.image %}
+                        <img src="/static/uploads/{{ item.image }}" width="150">
+                    {% endif %}
+
+                    <br>
+                    <a href="/resolve/{{ item.id }}">Mark Claimed</a>
+                </div>
+            {% else %}
+                <p>No found items.</p>
+            {% endfor %}
+        </div>
+
+    </div>
+</body>
+</html>
